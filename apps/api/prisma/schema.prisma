@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ENUMS
+
+enum ProgramStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LessonStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+// MODELS
+
+model Program {
+  id          String        @id @default(uuid())
+  title       String
+  status      ProgramStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  // reverse relations
+  terms         Term[]
+  programAssets ProgramAsset[]
+}
+
+model Term {
+  id         String   @id @default(uuid())
+  termNumber Int
+  title      String?
+  createdAt  DateTime @default(now())
+
+  programId String
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id           String   @id @default(uuid())
+  lessonNumber Int
+  title        String
+  content      String?
+  createdAt    DateTime @default(now())
+
+  termId String
+  term   Term @relation(fields: [termId], references: [id], onDelete: Cascade)
+}
+
+model ProgramAsset {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  programId String
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: chaishots
+    ports:
+      - "5432:5432"
+
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://admin:admin@db:5432/chaishots
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://admin:admin@db:5432/chaishots
+    depends_on:
+      - db
